@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091126">
+<title>Global Challenge Arena</title>
+<style>
+:root{--bg:#091126;--panel:#121e3a;--panel2:#1a2a4d;--line:#30436e;--text:#f4f7ff;--muted:#aebbd8;--accent:#927cff;--good:#21c78a;--bad:#ff647c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px;background:radial-gradient(circle at 50% -10%,#25366c 0,#091126 58%);font-family:Arial,sans-serif;color:var(--text)}
+.wrap{max-width:920px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}.brand{font-size:clamp(23px,5vw,34px);font-weight:900}.brand span{color:var(--accent)}
+select,input{background:#0d1832;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;max-width:100%}
+.card{background:linear-gradient(155deg,#172646,#101a33);border:1px solid var(--line);border-radius:19px;padding:18px;margin:13px 0;box-shadow:0 12px 30px #0003}
+h1,h2,h3,p{margin-top:0}h2{font-size:21px}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0d1832;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}.stat b{display:block;font-size:23px;margin-top:5px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 14px;border-radius:12px;font-weight:700;cursor:pointer}.btn:hover{filter:brightness(1.18)}.btn.primary{background:linear-gradient(120deg,#705cff,#a052e8);border:0}.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.field{width:100%;max-width:380px}.option{display:block;width:100%;text-align:start;margin:8px 0;padding:14px;background:#0d1832;border:1px solid #34466f;border-radius:12px;color:var(--text);font-size:16px;cursor:pointer}.option:hover{border-color:var(--accent)}.option.correct{background:#104b40;border-color:var(--good)}.option.wrong{background:#542b3b;border-color:var(--bad)}
+.bar{height:9px;background:#263556;border-radius:20px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#705cff,#22d6a0);transition:width .25s}.tag{padding:5px 9px;border-radius:9px;background:#293b62;color:#e3eaff;font-size:12px}.feedback{min-height:25px;margin:10px 0;font-weight:700}.hidden{display:none!important}.country-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;max-height:300px;overflow:auto}.country{padding:9px;background:#0d1832;border:1px solid var(--line);border-radius:10px;text-align:start;color:var(--text);cursor:pointer}.country.active{border-color:var(--accent);background:#26345b}table{width:100%;border-collapse:collapse}td,th{text-align:start;padding:9px;border-bottom:1px solid var(--line)}footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:520px){body{padding:9px}.card{padding:14px}.stats{gap:5px}.stat{padding:8px}.stat b{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand">🌍 Global <span>Challenge</span> Arena</div>
+ <div class="row">
+  <select id="language" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option></select>
+  <button class="btn" id="sound" title="Sound">🔊</button>
+ </div>
+</header>
+
+<section class="card">
+ <div class="row"><div><h2 id="welcome">تحدَّ العالم واثبت ذكاءك!</h2><p class="muted" id="subtitle">اختر بلدك، أجب عن الأسئلة واجمع العملات.</p></div><span class="tag" id="countryBadge">🌐 لم تختر بلداً</span></div>
+ <div class="stats">
+  <div class="stat"><span id="coinsLabel">عملاتي</span><b id="coins">0 🪙</b></div>
+  <div class="stat"><span id="pointsLabel">نقاطي</span><b id="points">0</b></div>
+  <div class="stat"><span id="rankLabel">ترتيبي المحلي</span><b id="rank">—</b></div>
+ </div>
+</section>
+
+<section class="card">
+ <h2 id="countryTitle">🏳️ اختر بلدك (50 دولة)</h2>
+ <p class="muted" id="countryHint">تضم القائمة جميع الدول العربية و28 دولة أخرى.</p>
+ <input id="countrySearch" class="field" placeholder="ابحث عن دولة..." autocomplete="off">
+ <div id="countries" class="country-grid" style="margin-top:12px"></div>
+</section>
+
+<section class="card">
+ <div class="row"><h2 id="playTitle">🎮 ابدأ التحدي</h2><span class="tag" id="levelLabel">المستوى: سهل</span></div>
+ <div class="grid">
+  <button class="btn primary" data-level="easy" id="easy">سهل</button>
+  <button class="btn" data-level="medium" id="medium">متوسط</button>
+  <button class="btn" data-level="hard" id="hard">صعب</button>
+ </div>
+ <div class="row" style="margin-top:12px"><button class="btn primary" id="start">ابدأ اللعب 🚀</button><button class="btn" id="shop">🛒 المتجر</button><button class="btn" id="board">🏆 الترتيب</button></div>
+</section>
+
+<section class="card hidden" id="quiz">
+ <div class="row"><span class="tag" id="questionCount">السؤال 1</span><span class="tag" id="questionReward">+10 عملات</span></div>
+ <div class="bar"><i id="progress"></i></div>
+ <h2 id="question">السؤال</h2>
+ <div id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="row"><button class="btn primary hidden" id="next">السؤال التالي ←</button><button class="btn" id="quit">إنهاء الجولة</button></div>
+</section>
+
+<section class="card hidden" id="shopPanel">
+ <div class="row"><h2 id="shopHeading">🛒 متجر المساعدة</h2><button class="btn" id="closeShop">✕</button></div>
+ <div class="grid">
+  <div class="shopitem"><h3 id="hintName">💡 تلميح</h3><p id="hintDesc">احصل على تلميح مقابل 100 عملة.</p><button class="btn" id="buyHint">شراء - 100 🪙</button></div>
+  <div class="shopitem"><h3 id="skipName">⏭️ تخطي السؤال</h3><p id="skipDesc">تجاوز سؤالاً مقابل 250 عملة.</p><button class="btn" id="buySkip">شراء - 250 🪙</button></div>
+ </div>
+</section>
+
+<section class="card hidden" id="boardPanel">
+ <div class="row"><h2 id="boardHeading">🏆 ترتيب اللاعبين على هذا الجهاز</h2><button class="btn" id="closeBoard">✕</button></div>
+ <p class="muted" id="boardNote">هذا ترتيب محفوظ في متصفحك فقط، وليس ترتيباً عالمياً مباشراً.</p>
+ <table><thead><tr><th>#</th><th id="playerCol">اللاعب</th><th id="countryCol">البلد</th><th id="scoreCol">النقاط</th></tr></thead><tbody id="boardRows"></tbody></table>
+</section>
+<footer>Global Challenge Arena · لعبة أسئلة مجانية</footer>
+</div>
+
+<script>
+const countries=[
+['🇩🇿','Algeria','الجزائر','Algérie'],['🇧🇭','Bahrain','البحرين','Bahreïn'],['🇰🇲','Comoros','جزر القمر','Comores'],['🇩🇯','Djibouti','جيبوتي','Djibouti'],['🇪🇬','Egypt','مصر','Égypte'],['🇮🇶','Iraq','العراق','Irak'],['🇯🇴','Jordan','الأردن','Jordanie'],['🇰🇼','Kuwait','الكويت','Koweït'],['🇱🇧','Lebanon','لبنان','Liban'],['🇱🇾','Libya','ليبيا','Libye'],['🇲🇷','Mauritania','موريتانيا','Mauritanie'],['🇲🇦','Morocco','المغرب','Maroc'],['🇴🇲','Oman','عُمان','Oman'],['🇵🇸','Palestine','فلسطين','Palestine'],['🇶🇦','Qatar','قطر','Qatar'],['🇸🇦','Saudi Arabia','السعودية','Arabie saoudite'],['🇸🇴','Somalia','الصومال','Somalie'],['🇸🇩','Sudan','السودان','Soudan'],['🇸🇾','Syria','سوريا','Syrie'],['🇹🇳','Tunisia','تونس','Tunisie'],['🇦🇪','United Arab Emirates','الإمارات','Émirats arabes unis'],['🇾🇪','Yemen','اليمن','Yémen'],
+['🇫🇷','France','فرنسا','France'],['🇩🇪','Germany','ألمانيا','Allemagne'],['🇪🇸','Spain','إسبانيا','Espagne'],['🇮🇹','Italy','إيطاليا','Italie'],['🇬🇧','United Kingdom','المملكة المتحدة','Royaume-Uni'],['🇺🇸','United States','الولايات المتحدة','États-Unis'],['🇨🇦','Canada','كندا','Canada'],['🇧🇷','Brazil','البرازيل','Brésil'],['🇦🇷','Argentina','الأرجنتين','Argentine'],['🇲🇽','Mexico','المكسيك','Mexique'],['🇯🇵','Japan','اليابان','Japon'],['🇨🇳','China','الصين','Chine'],['🇰🇷','South Korea','كوريا الجنوبية','Corée du Sud'],['🇮🇳','India','الهند','Inde'],['🇵🇰','Pakistan','باكستان','Pakistan'],['🇹🇷','Türkiye','تركيا','Turquie'],['🇮🇩','Indonesia','إندونيسيا','Indonésie'],['🇲🇾','Malaysia','ماليزيا','Malaisie'],['🇦🇺','Australia','أستراليا','Australie'],['🇳🇿','New Zealand','نيوزيلندا','Nouvelle-Zélande'],['🇿🇦','South Africa','جنوب أفريقيا','Afrique du Sud'],['🇳🇬','Nigeria','نيجيريا','Nigeria'],['🇰🇪','Kenya','كينيا','Kenya'],['🇸🇳','Senegal','السنغال','Sénégal'],['🇬🇭','Ghana','غانا','Ghana'],['🇳🇱','Netherlands','هولندا','Pays-Bas'],['🇸🇪','Sweden','السويد','Suède'],['🇳🇴','Norway','النرويج','Norvège']
+];
+const T={
+ar:{welcome:'تحدَّ العالم واثبت ذكاءك!',subtitle:'اختر بلدك، أجب عن الأسئلة واجمع العملات.',coins:'عملاتي',points:'نقاطي',rank:'ترتيبي المحلي',notChosen:'🌐 لم تختر بلداً',countryTitle:'🏳️ اختر بلدك (50 دولة)',countryHint:'تضم القائمة جميع الدول العربية و28 دولة أخرى.',search:'ابحث عن دولة...',play:'🎮 ابدأ التحدي',level:'المستوى: ',easy:'سهل',medium:'متوسط',hard:'صعب',start:'ابدأ اللعب 🚀',shop:'🛒 المتجر',board:'🏆 الترتيب',q:'السؤال ',reward:'+10 عملات',next:'السؤال التالي ←',quit:'إنهاء الجولة',correct:'إجابة صحيحة! ربحت 10 عملات 🎉',wrong:'إجابة غير صحيحة. حاول في السؤال التالي!',finished:'انتهت الجولة! أحسنت.',choose:'اختر بلدك أولاً.',shopTitle:'🛒 متجر المساعدة',hint:'💡 تلميح',hintDesc:'احصل على تلميح مقابل 100 عملة.',buyHint:'شراء - 100 🪙',skip:'⏭️ تخطي السؤال',skipDesc:'تجاوز سؤالاً مقابل 250 عملة.',buySkip:'شراء - 250 🪙',boardTitle:'🏆 ترتيب اللاعبين على هذا الجهاز',boardNote:'هذا ترتيب محفوظ في متصفحك فقط، وليس ترتيباً عالمياً مباشراً.',player:'اللاعب',country:'البلد',score:'النقاط',noHint:'لا يوجد سؤال نشط.',poor:'عملاتك غير كافية.',hintText:'تلميح: ',noData:'لا توجد نتائج بعد.',selected:'تم اختيار ',name:'لاعب'},
+en:{welcome:'Challenge the world. Prove your knowledge!',subtitle:'Choose your country, answer questions and earn coins.',coins:'My coins',points:'My points',rank:'My local rank',notChosen:'🌐 No country selected',countryTitle:'🏳️ Choose your country (50)',countryHint:'All Arab countries plus 28 more countries.',search:'Search countries...',play:'🎮 Start a challenge',level:'Level: ',easy:'Easy',medium:'Medium',hard:'Hard',start:'Start playing 🚀',shop:'🛒 Shop',board:'🏆 Leaderboard',q:'Question ',reward:'+10 coins',next:'Next question →',quit:'End round',correct:'Correct! You earned 10 coins 🎉',wrong:'Not quite. Try the next question!',finished:'Round complete. Well done!',choose:'Choose your country first.',shopTitle:'🛒 Help shop',hint:'💡 Hint',hintDesc:'Get a hint for 100 coins.',buyHint:'Buy - 100 🪙',skip:'⏭️ Skip question',skipDesc:'Skip a question for 250 coins.',buySkip:'Buy - 250 🪙',boardTitle:'🏆 Players on this device',boardNote:'This leaderboard is saved only in your browser, not a live global leaderboard.',player:'Player',country:'Country',score:'Points',noHint:'No active question.',poor:'Not enough coins.',hintText:'Hint: ',noData:'No scores yet.',selected:'Selected: ',name:'Player'},
+fr:{welcome:'Défiez le monde. Montrez votre savoir !',subtitle:'Choisissez votre pays, répondez et gagnez des pièces.',coins:'Mes pièces',points:'Mes points',rank:'Mon rang local',notChosen:'🌐 Aucun pays choisi',countryTitle:'🏳️ Choisissez votre pays (50)',countryHint:'Tous les pays arabes et 28 autres pays.',search:'Rechercher un pays...',play:'🎮 Commencer le défi',level:'Niveau : ',easy:'Facile',medium:'Moyen',hard:'Difficile',start:'Jouer 🚀',shop:'🛒 Boutique',board:'🏆 Classement',q:'Question ',reward:'+10 pièces',next:'Question suivante →',quit:'Terminer la partie',correct:'Bonne réponse ! +10 pièces 🎉',wrong:'Mauvaise réponse. Essayez la suivante !',finished:'Partie terminée. Bravo !',choose:'Choisissez d’abord votre pays.',shopTitle:'🛒 Boutique d’aide',hint:'💡 Indice',hintDesc:'Obtenez un indice pour 100 pièces.',buyHint:'Acheter - 100 🪙',skip:'⏭️ Passer la question',skipDesc:'Passer une question pour 250 pièces.',buySkip:'Acheter - 250 🪙',boardTitle:'🏆 Joueurs sur cet appareil',boardNote:'Ce classement est enregistré dans votre navigateur, pas en direct dans le monde entier.',player:'Joueur',country:'Pays',score:'Points',noHint:'Aucune question active.',poor:'Pas assez de pièces.',hintText:'Indice : ',noData:'Aucun score pour le moment.',selected:'Choisi : ',name:'Joueur'}
+};
+const questions={
+easy:[
+{q:['ما عاصمة فرنسا؟','What is the capital of France?','Quelle est la capitale de la France ?'],a:['باريس','Paris','Paris'],o:[['روما','مدريد','باريس','برلين'],['Rome','Madrid','Paris','Berlin'],['Rome','Madrid','Paris','Berlin']],h:['تقع فيها برج إيفل.','The Eiffel Tower is there.','La tour Eiffel s’y trouve.']},
+{q:['ما أكبر محيط في العالم؟','What is the largest ocean?','Quel est le plus grand océan ?'],a:['المحيط الهادئ','Pacific Ocean','Océan Pacifique'],o:[['الأطلسي','الهندي','الهادئ','المتجمد الشمالي'],['Atlantic','Indian','Pacific','Arctic'],['Atlantique','Indien','Pacifique','Arctique']],h:['اسمه يبدأ بحرف الهاء بالعربية.','It lies between Asia and the Americas.','Il se trouve entre l’Asie et les Amériques.']},
+{q:['كم عدد أيام الأسبوع؟','How many days are in a week?','Combien de jours dans une semaine ?'],a:['7','7','7'],o:[['5','6','7','8'],['5','6','7','8'],['5','6','7','8']],h:['أيام العمل المعتادة أقل منه.','It starts with Monday in many calendars.','Il commence souvent le lundi.']},
+{q:['ما عاصمة مصر؟','What is the capital of Egypt?','Quelle est la capitale de l’Égypte ?'],a:['القاهرة','Cairo','Le Caire'],o:[['الإسكندرية','القاهرة','الأقصر','أسوان'],['Alexandria','Cairo','Luxor','Aswan'],['Alexandrie','Le Caire','Louxor','Assouan']],h:['مدينة تقع على نهر النيل.','A city on the Nile.','Une ville située sur le Nil.']},
+{q:['أي كوكب نعيش عليه؟','Which planet do we live on?','Sur quelle planète vivons-nous ?'],a:['الأرض','Earth','La Terre'],o:[['المريخ','الزهرة','الأرض','المشتري'],['Mars','Venus','Earth','Jupiter'],['Mars','Vénus','Terre','Jupiter']],h:['الكوكب الأزرق.','The blue planet.','La planète bleue.']}
+],
+medium:[
+{q:['ما عاصمة اليابان؟','What is the capital of Japan?','Quelle est la capitale du Japon ?'],a:['طوكيو','Tokyo','Tokyo'],o:[['كيوتو','طوكيو','أوساكا','ناغويا'],['Kyoto','Tokyo','Osaka','Nagoya'],['Kyoto','Tokyo','Osaka','Nagoya']],h:['مدينة ضخمة تشتهر ببرجها.','A huge city famous for its tower.','Une immense ville célèbre pour sa tour.']},
+{q:['ما الدولة التي تشتهر بالأهرامات؟','Which country is famous for the pyramids?','Quel pays est célèbre pour ses pyramides ?'],a:['مصر','Egypt','Égypte'],o:[['المغرب','مصر','العراق','الأردن'],['Morocco','Egypt','Iraq','Jordan'],['Maroc','Égypte','Irak','Jordanie']],h:['تقع في شمال شرق أفريقيا.','It is in northeast Africa.','Elle se trouve au nord-est de l’Afrique.']},
+{q:['ما أطول نهر في أفريقيا؟','What is the longest river in Africa?','Quel est le plus long fleuve d’Afrique ?'],a:['النيل','Nile','Nil'],o:[['الكونغو','النيجر','النيل','الزمبيزي'],['Congo','Niger','Nile','Zambezi'],['Congo','Niger','Nil','Zambèze']],h:['يمر بمصر والسودان.','It flows through Egypt and Sudan.','Il traverse l’Égypte et le Soudan.']},
+{q:['في أي قارة تقع البرازيل؟','On which continent is Brazil?','Sur quel continent se trouve le Brésil ?'],a:['أمريكا الجنوبية','South America','Amérique du Sud'],o:[['أفريقيا','أوروبا','أمريكا الجنوبية','آسيا'],['Africa','Europe','South America','Asia'],['Afrique','Europe','Amérique du Sud','Asie']],h:['القارة التي تضم الأرجنتين أيضاً.','The continent that also includes Argentina.','Le continent qui comprend aussi l’Argentine.']},
+{q:['ما العملة الرسمية لليابان؟','What is Japan’s currency?','Quelle est la monnaie du Japon ?'],a:['الين','Yen','Yen'],o:[['الوون','اليوان','الين','الدولار'],['Won','Yuan','Yen','Dollar'],['Won','Yuan','Yen','Dollar']],h:['اسمها من ثلاثة أحرف بالعربية.','Its name has three letters in English.','Son nom s’écrit en trois lettres.']}
+],
+hard:[
+{q:['ما عاصمة كازاخستان؟','What is the capital of Kazakhstan?','Quelle est la capitale du Kazakhstan ?'],a:['أستانا','Astana','Astana'],o:[['ألماتي','أستانا','طشقند','بيشكيك'],['Almaty','Astana','Tashkent','Bishkek'],['Almaty','Astana','Tachkent','Bichkek']],h:['كانت تُعرف سابقاً باسم نور سلطان.','It was formerly called Nur-Sultan.','Elle s’appelait auparavant Nour-Soultan.']},
+{q:['أي مضيق يفصل آسيا عن أمريكا الشمالية؟','Which strait separates Asia and North America?','Quel détroit sépare l’Asie de l’Amérique du Nord ?'],a:['مضيق بيرينغ','Bering Strait','Détroit de Béring'],o:[['هرمز','جبل طارق','بيرينغ','ملقا'],['Hormuz','Gibraltar','Bering','Malacca'],['Ormuz','Gibraltar','Béring','Malacca']],h:['يقع بين روسيا وألاسكا.','It lies between Russia and Alaska.','Il se situe entre la Russie et l’Alaska.']},
+{q:['ما الدولة التي تضم مدينة ماتشو بيتشو؟','Which country is home to Machu Picchu?','Dans quel pays se trouve le Machu Picchu ?'],a:['بيرو','Peru','Pérou'],o:[['تشيلي','بوليفيا','بيرو','الإكوادور'],['Chile','Bolivia','Peru','Ecuador'],['Chili','Bolivie','Pérou','Équateur']],h:['تقع في غرب أمريكا الجنوبية.','It is on the west coast of South America.','Ce pays se trouve à l’ouest de l’Amérique du Sud.']},
+{q:['ما أعلى جبل في أفريقيا؟','What is the highest mountain in Africa?','Quelle est la plus haute montagne d’Afrique ?'],a:['كليمنجارو','Kilimanjaro','Kilimandjaro'],o:[['كينيا','كليمنجارو','الأطلس','روينزوري'],['Mount Kenya','Kilimanjaro','Atlas','Rwenzori'],['Mont Kenya','Kilimandjaro','Atlas','Ruwenzori']],h:['يقع في تنزانيا.','It is in Tanzania.','Il se trouve en Tanzanie.']},
+{q:['ما عاصمة آيسلندا؟','What is the capital of Iceland?','Quelle est la capitale de l’Islande ?'],a:['ريكيافيك','Reykjavik','Reykjavik'],o:[['أوسلو','هلسنكي','ريكيافيك','ستوكهولم'],['Oslo','Helsinki','Reykjavik','Stockholm'],['Oslo','Helsinki','Reykjavik','Stockholm']],h:['تبدأ بحرف R بالإنجليزية.','It begins with the letter R.','Elle commence par la lettre R.']}
+]};
+const $=id=>document.getElementById(id);
+let lang='ar',selected=null,level='easy',round=[],index=0,answered=false,coins=Number(localStorage.gcaCoins||0),points=Number(localStorage.gcaPoints||0),sound=true;
+const tr=k=>T[lang][k];
+function countryName(c){return c[lang==='ar'?2:lang==='fr'?3:1]}
+function renderCountries(filter=''){
+ $('countries').innerHTML='';
+ countries.filter(c=>countryName(c).toLowerCase().includes(filter.toLowerCase())||c[1].toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+  const b=document.createElement('button');b.className='country'+(selected===c[1]?' active':'');b.innerHTML=`${c[0]} ${countryName(c)}`;b.onclick=()=>{selected=c[1];$('countryBadge').textContent=c[0]+' '+countryName(c);renderCountries($('countrySearch').value);};$('countries').appendChild(b);
+ });
+}
+function refresh(){ $('coins').textContent=coins+' 🪙';$('points').textContent=points;$('rank').textContent=points>0?'—':'—';localStorage.gcaCoins=coins;localStorage.gcaPoints=points;}
+function setLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const t=tr;
+ $('welcome').textContent=t('welcome');$('subtitle').textContent=t('subtitle');$('coinsLabel').textContent=t('coins');$('pointsLabel').textContent=t('points');$('rankLabel').textContent=t('rank');$('countryTitle').textContent=t('countryTitle');$('countryHint').textContent=t('countryHint');$('countrySearch').placeholder=t('search');$('playTitle').textContent=t('play');$('levelLabel').textContent=t('level')+t(level);$('easy').textContent=t('easy');$('medium').textContent=t('medium');$('hard').textContent=t('hard');$('start').textContent=t('start');$('shop').textContent=t('shop');$('board').textContent=t('board');$('next').textContent=t('next');$('quit').textContent=t('quit');$('shopHeading').textContent=t('shopTitle');$('hintName').textContent=t('hint');$('hintDesc').textContent=t('hintDesc');$('buyHint').textContent=t('buyHint');$('skipName').textContent=t('skip');$('skipDesc').textContent=t('skipDesc');$('buySkip').textContent=t('buySkip');$('boardHeading').textContent=t('boardTitle');$('boardNote').textCon
